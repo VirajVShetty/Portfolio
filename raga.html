@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viraj Shetty · Data Scientist · Raga</title>
+<meta name="description" content="Viraj Shetty, data scientist in Dallas. Credit model monitoring, model risk and pricing models.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1714'/%3E%3Cpath d='M4 16c3-6 5 6 8 0s5 6 8 0 5 6 8 0' fill='none' stroke='%23d0605a' stroke-width='2.2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#f2eee5;--ink:#1a1714;--muted:#665f55;--ghost:rgba(26,23,20,.16);--line:rgba(26,23,20,.12);--line2:rgba(26,23,20,.28);--hover:rgba(26,23,20,.035);--accent:#9c2f2f;--sel:rgba(156,47,47,.2);--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="mark" href="#intro">Viraj Shetty</a>
+<nav aria-label="Primary"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></nav></div></header>
+<main id="main"></main>
+<div class="hud" aria-hidden="true"><div class="wrap"><span id="hud-sec">01 / Intro</span>
+<span class="hud-right"><span id="hud-tala">Teentaal · 16 beats</span><output id="hud-beat">Sam · 01</output></span></div></div>
+<div class="hud-bar" id="hud-bar"></div>
+<p class="concept">Concept B · Raga</p>
+<script src="shared.js"></script>
+<script>
+(() => {
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const INK=css('--ink'), ACC=css('--accent');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,k)=>a+(b-a)*k, smooth=k=>k*k*(3-2*k);
+// tanpura: Pa, Sa, Sa, low Sa. ratio relative to low Sa
+const STR=[{r:1.5,n:'Pa'},{r:2,n:'Sa'},{r:2,n:'Sa'},{r:1,n:'Sa̱'}].map((s,i)=>({...s,amp:.15,ph:i*1.7}));
+const plucks=[];
+let beatIdx=-1, lastPluck=0, si=0, lastMx=-1;
+const hudBeat=document.getElementById('hud-beat');
+// teentaal clap pattern: tali on 1,5,13 (1 = sam), khali on 9
+const THEKA=['Dha','Dhin','Dhin','Dha','Dha','Dhin','Dhin','Dha','Dha','Tin','Tin','Ta','Ta','Dhin','Dhin','Dha'];
+const mark=i=> i===0?'X': i===8?'0': i===4?'2': i===12?'3':'';
+
+VS.setGraphic((ctx,S)=>{
+  const {W,H,t}=S, f=S.secF||0;
+  const heroK=smooth(clamp(f/1.1));
+  const alpha=f<5? lerp(1,.2,smooth(clamp((f-.3)/.7))) : lerp(.2,.7,smooth(clamp((f-5)/.6)));
+  // auto pluck cycle + scroll energy
+  if(!S.reduce && t-lastPluck>1100){lastPluck=t; STR[si].amp=1; si=(si+1)%4;}
+  const energy=Math.min(1.2,Math.abs(S.vel)*18);
+  STR.forEach(s=>{s.amp=Math.max(s.amp*.989, .12+energy*.6);});
+  if(S.mx>=0 && Math.abs(S.mx-lastMx)>14){lastMx=S.mx; plucks.push({x:S.mx,y:S.my,t}); if(plucks.length>10) plucks.shift();}
+
+  ctx.globalAlpha=alpha;
+  // tala circle: right side in hero, drifts to centre-right and grows as the page continues
+  const R=Math.min(W,H)*lerp(W<700?.17:.2,.42,heroK);
+  const cx=lerp(W*(W<700?.7:.79),W*.78,heroK), cy=lerp(Math.min(H*.3,S.heroTop-R-30),H*.5,heroK);
+  const beatLen=60000/66; const beat = S.reduce?0:Math.floor(t/beatLen)%16;
+  const rot=-Math.PI/2 + f*Math.PI/8;
+  ctx.strokeStyle='rgba(26,23,20,.16)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,R*.62,0,Math.PI*2); ctx.strokeStyle='rgba(26,23,20,.07)'; ctx.stroke();
+  for(let i=0;i<16;i++){
+    const a=rot+i/16*Math.PI*2, x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R;
+    const on=i===beat, m=mark(i);
+    const since = S.reduce?1:((t%beatLen)/beatLen);
+    ctx.beginPath(); ctx.arc(x,y,on?lerp(9,5,since):(m?5:3),0,Math.PI*2);
+    ctx.fillStyle=on?ACC:(m?INK:'rgba(26,23,20,.45)'); ctx.fill();
+    if(on && !S.reduce){ctx.beginPath(); ctx.arc(x,y,5+since*22,0,Math.PI*2); ctx.strokeStyle=`rgba(156,47,47,${.5*(1-since)})`; ctx.stroke();}
+    if(R>90){ctx.font='11px "IBM Plex Mono", monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      const lx=cx+Math.cos(a)*(R+22), ly=cy+Math.sin(a)*(R+22);
+      ctx.fillStyle=on?ACC:'rgba(26,23,20,.55)'; ctx.fillText(m||THEKA[i],lx,ly);}
+    if(i%4===0){ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62); ctx.lineTo(cx+Math.cos(a)*(R-10),cy+Math.sin(a)*(R-10)); ctx.strokeStyle='rgba(26,23,20,.14)'; ctx.stroke();}
+  }
+  if(beat!==beatIdx){beatIdx=beat; hudBeat.textContent=(beat===0?'Sam':beat===8?'Khali':THEKA[beat])+' · '+String(beat+1).padStart(2,'0');}
+
+  // strings: horizontal, full width; they open apart in the hero and gather as the page goes on
+  const top=lerp(H*.13,H*.18,heroK), span=lerp(Math.min(H*.22,S.heroTop-H*.13-30),H*.64,heroK);
+  STR.forEach((s,k)=>{
+    const y0=top+span*(k/3);
+    const N=Math.max(200,Math.floor(W/4));
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){
+      const u=i/N, x=u*W, env=Math.sin(Math.PI*u), w=s.r*2*Math.PI;
+      let y=s.amp*env*(Math.sin(w*u+t*.0021*s.r+s.ph)+.42*Math.sin(2*w*u+t*.0043*s.r)+.2*Math.sin(3.01*w*u+t*.0064*s.r)+.1*Math.sin(5*w*u+t*.0104*s.r));
+      for(const p of plucks){const age=(t-p.t)/1000; if(age>3) continue; const dy=Math.abs(p.y-y0); if(dy>90) continue;
+        const dx=(x-p.x)/W; y+=(1-dy/90)*1.1*Math.exp(-age*1.4)*Math.exp(-(dx*dx)/.003)*Math.sin(dx*120-age*16);}
+      const py=y0-y*H*.045*(k===3?1.3:1);
+      i?ctx.lineTo(x,py):ctx.moveTo(x,py);
+    }
+    ctx.strokeStyle= s.amp>.6?ACC:INK; ctx.lineWidth=k===3?1.8:1.2; ctx.stroke();
+    if(W>700){ctx.font='12px "IBM Plex Mono", monospace'; ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillStyle='rgba(26,23,20,.55)'; ctx.fillText(s.n,12,y0-6);}
+  });
+  ctx.globalAlpha=1;
+});
+
+VS.init({
+  heroKicker:'Data scientist · Dallas, TX',
+  headline:['Slow to start.','Exact at speed.'],
+  lede:'Credit-model monitoring and governance in consumer lending, now pricing models and text-to-SQL at Apex Informatics. Off the clock, a longtime listener of Hindustani classical music.',
+  manifesto:'A raga opens slowly. The alap studies each note before any rhythm arrives, then the tempo builds to a fast, exact finish. I work with data the same way: listen to it patiently, then move quickly once the pattern is clear.',
+  closing:'Let’s make something precise.'
+});
+})();
+</script>
+</body>
+</html>

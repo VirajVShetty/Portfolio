@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viraj Shetty · Data Scientist · Tape</title>
+<meta name="description" content="Viraj Shetty, data scientist in Dallas. Credit model monitoring, model risk and pricing models.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131614'/%3E%3Cpath d='M5 24h6v-6h6v-5h5V8h5' fill='none' stroke='%235fae86' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#f3f4f1;--ink:#131614;--muted:#5a605b;--ghost:rgba(19,22,20,.16);--line:rgba(19,22,20,.12);--line2:rgba(19,22,20,.28);--hover:rgba(19,22,20,.035);--accent:#2f6b4f;--sel:rgba(47,107,79,.2);--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+.tape{position:fixed;top:68px;left:0;right:0;z-index:5;height:34px;overflow:hidden;white-space:nowrap;font:12px/34px var(--mono);color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.tape .track{display:inline-flex;will-change:transform}
+.tape span{padding:0 26px;border-right:1px solid var(--line)}
+.tape b{font-weight:500;color:var(--ink);margin-left:8px;font-variant-numeric:tabular-nums}
+.tape em{font-style:normal;color:var(--accent);margin-left:6px}
+body.scrolled header.top{border-color:transparent}
+.hero{padding-top:150px}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="mark" href="#intro">Viraj Shetty</a>
+<nav aria-label="Primary"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></nav></div></header>
+<div class="tape" aria-label="Results from experience and projects"><div class="track" id="track">
+  <span>PSI PIPELINE RUNTIME<b>−95%</b></span><span>REVIEW TURNAROUND<b>−75%</b></span><span>MODELS GOVERNED<b>12</b></span>
+  <span>TEXT-TO-SQL<b>87%</b><em>350 queries</em></span><span>DELINQUENT POPULATION<b>−15%</b><em>6 mo</em></span>
+  <span>KPIs TRACKED<b>20+</b></span><span>CHARGE-OFF MODEL AUC<b>0.709</b><em>KS 0.303</em></span><span>REPORTING EFFORT<b>−35%</b></span>
+  <span>LOANS MODELLED<b>2.3M+</b></span><span>STORED PROC RUNTIME<b>−25%</b></span>
+</div></div>
+<main id="main"></main>
+<div class="hud" aria-hidden="true"><div class="wrap"><span id="hud-sec">01 / Intro</span>
+<span class="hud-right"><span id="hud-role">2016 → 2026</span><output id="hud-date">Full range</output></span></div></div>
+<div class="hud-bar" id="hud-bar"></div>
+<p class="concept">Concept C · Tape</p>
+<script src="shared.js"></script>
+<script>
+(() => {
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const INK=css('--ink'), ACC=css('--accent'), BG=css('--bg');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,k)=>a+(b-a)*k, smooth=k=>k*k*(3-2*k);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>MON[Math.floor((d%1)*12)]+' '+Math.floor(d);
+// real milestones only (education and roles); value = cumulative milestone count
+const EV=[
+  {d:2016.45,l:'BE, Computer Engineering',s:'University of Mumbai'},
+  {d:2020.85,l:'Graduated',s:'University of Mumbai'},
+  {d:2021.6,l:'MS, IT Management',s:'UT Dallas'},
+  {d:2022.42,l:'Data Analyst Intern',s:'Loopback Analytics'},
+  {d:2023.35,l:'MS completed',s:'UT Dallas'},
+  {d:2023.6,l:'MRM Data Scientist II',s:'Elevate'},
+  {d:2026.7,l:'Data Scientist',s:'Apex Informatics'}
+];
+const roleAt=d=>{let r='Education';for(const e of EV) if(d>=e.d) r=e.s; return r;};
+const T0=2016, T1=2027;
+const hudDate=document.getElementById('hud-date'), hudRole=document.getElementById('hud-role');
+let lastHud='';
+// ticker: constant drift plus scroll velocity
+const track=document.getElementById('track'); track.innerHTML+=track.innerHTML;
+[...track.children].slice(track.children.length/2).forEach(n=>n.setAttribute('aria-hidden','true'));
+let tx=0, tw=0; const measureTape=()=>{tw=track.scrollWidth/2;}; measureTape(); addEventListener('resize',measureTape);
+const rings=new Map();
+
+VS.setGraphic((ctx,S)=>{
+  const {W,H,t}=S, f=S.secF||0;
+  if(!S.reduce){ tx-=0.6+Math.abs(S.vel)*40; if(tx<-tw) tx+=tw; track.style.transform=`translateX(${tx}px)`; }
+  // zoom in from the full range to a 4.5-year window that follows the cursor, zoom back out at the end
+  const zIn=smooth(clamp((f-.25)/.8)), zOut=smooth(clamp((f-4.6)/.7)), z=zIn*(1-zOut);
+  const cur=lerp(T0+.2,2026.95,smooth(clamp((f-.6)/4)));
+  const span=lerp(T1-T0+.6,4.5,z);
+  const right=lerp(T1+.3,Math.min(T1+.3,cur+1.4),z), left=right-span;
+  const drawTo=lerp(T1,cur,z);
+  const padL=W<700?16:64, padR=W<700?16:96;
+  const X=d=>padL+(d-left)/(right-left)*(W-padL-padR);
+  const hk=smooth(clamp(f/1.1)); const yTop=lerp(H*.17,H*.22,hk), yBot=lerp(Math.min(H*.36,S.heroTop-40),H-70,hk);
+  const Y=v=>yBot-(v/EV.length)*(yBot-yTop);
+  const heroK=smooth(clamp((f-.3)/.7));
+  const alpha=f<5? lerp(1,.22,heroK) : lerp(.22,.75,smooth(clamp((f-5)/.6)));
+  ctx.globalAlpha=alpha;
+  // grid: years + horizontal levels
+  ctx.font='11px "IBM Plex Mono", monospace'; ctx.textBaseline='alphabetic';
+  for(let yr=Math.ceil(left);yr<=Math.floor(right);yr++){
+    const x=Math.round(X(yr))+.5; ctx.strokeStyle='rgba(19,22,20,.08)'; ctx.beginPath(); ctx.moveTo(x,yTop-30); ctx.lineTo(x,yBot); ctx.stroke();
+    if(span<7||yr%2===0){ctx.fillStyle='rgba(19,22,20,.5)'; ctx.textAlign='center'; ctx.fillText(yr,x,yBot+20);}
+    if(span<6){for(let q=1;q<4;q++){const xq=Math.round(X(yr+q/4))+.5; ctx.strokeStyle='rgba(19,22,20,.04)'; ctx.beginPath(); ctx.moveTo(xq,yTop); ctx.lineTo(xq,yBot); ctx.stroke();}}
+  }
+  for(let v=0;v<=EV.length;v++){const y=Math.round(Y(v))+.5; ctx.strokeStyle='rgba(19,22,20,.05)'; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    if(W>700){ctx.fillStyle='rgba(19,22,20,.4)'; ctx.textAlign='left'; ctx.fillText(String(v).padStart(2,'0'),W-padR+12,y+4);}}
+  ctx.strokeStyle='rgba(19,22,20,.35)'; ctx.beginPath(); ctx.moveTo(padL,Math.round(yBot)+.5); ctx.lineTo(W-padR,Math.round(yBot)+.5); ctx.stroke();
+  // step line up to drawTo
+  const pts=[[T0,0]]; EV.forEach((e,i)=>{ if(e.d<=drawTo){pts.push([e.d,i]);pts.push([e.d,i+1]);} });
+  pts.push([drawTo,pts[pts.length-1][1]]);
+  ctx.beginPath(); pts.forEach(([d,v],i)=>{const x=X(d),y=Y(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.lineTo(X(drawTo),yBot); ctx.lineTo(X(T0),yBot); ctx.closePath(); ctx.fillStyle='rgba(47,107,79,.07)'; ctx.fill();
+  ctx.beginPath(); pts.forEach(([d,v],i)=>{const x=X(d),y=Y(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.strokeStyle=INK; ctx.lineWidth=1.7; ctx.stroke();
+  // events
+  let room=Infinity; const lab=new Set();
+  for(let i=EV.length-1;i>=0;i--){ if(EV[i].d>drawTo) continue; const x=X(EV[i].d); if(room-x>200){lab.add(i); room=x;} }
+  EV.forEach((e,i)=>{ if(e.d>drawTo) return; const x=X(e.d), y=Y(i+1); if(x<padL-40||x>W) return;
+    const role=/Intern|Scientist/.test(e.l);
+    ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fillStyle=BG; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=role?ACC:INK; ctx.stroke();
+    if(!rings.has(i)) rings.set(i,t);
+    const age=(t-rings.get(i))/900; if(age<1&&!S.reduce){ctx.beginPath(); ctx.arc(x,y,5+age*26,0,Math.PI*2); ctx.strokeStyle=`rgba(47,107,79,${.55*(1-age)})`; ctx.lineWidth=1; ctx.stroke();}
+    if(W>700 && lab.has(i)){const rt=x>W-padR-220; const lx=rt?x-12:x+12; ctx.textAlign=rt?'right':'left';
+      ctx.fillStyle=INK; ctx.font='13px "IBM Plex Sans", sans-serif'; ctx.fillText(e.l,lx,y-14);
+      ctx.fillStyle='rgba(19,22,20,.55)'; ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillText(e.s+' · '+fmt(e.d),lx,y-30);}
+  });
+  for(const [i] of rings) if(EV[i].d>drawTo) rings.delete(i);
+  // cursor / crosshair
+  if(z>.02){ const x=X(cur); ctx.globalAlpha=alpha*z; ctx.setLineDash([3,4]); ctx.strokeStyle=ACC; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(Math.round(x)+.5,yTop-40); ctx.lineTo(Math.round(x)+.5,yBot); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=ACC; ctx.font='11px "IBM Plex Mono", monospace'; ctx.textAlign='center'; ctx.fillText(fmt(cur),x,yTop-48); }
+  if(S.mx>=0 && S.my>yTop-30 && S.my<yBot && S.sec===0){ const d=left+(S.mx-padL)/(W-padL-padR)*(right-left);
+    if(d>=T0&&d<=T1){ctx.globalAlpha=.8; ctx.strokeStyle='rgba(19,22,20,.35)'; ctx.beginPath(); ctx.moveTo(Math.round(S.mx)+.5,yTop-30); ctx.lineTo(Math.round(S.mx)+.5,yBot); ctx.stroke();
+      ctx.fillStyle=INK; ctx.textAlign='center'; ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillText(fmt(d)+' · '+roleAt(d),S.mx,yTop-36);} }
+  ctx.globalAlpha=1;
+  const h = z>.05 ? fmt(cur) : 'Full range'; const r = z>.05 ? roleAt(cur) : '2016 → 2026';
+  if(h+r!==lastHud){lastHud=h+r; hudDate.textContent=h; hudRole.textContent=r;}
+});
+
+VS.init({
+  heroKicker:'Data scientist · Dallas, TX',
+  headline:['Read the tape.','Price the risk.'],
+  lede:'Credit-model monitoring and governance in consumer lending; now pricing models and text-to-SQL at Apex Informatics. Scroll to replay the last ten years.',
+  manifesto:'Ten years from computer engineering to model risk and pricing. Each step added a tool: SQL and Snowflake first, then monitoring pipelines and validation, now optimization and language models that answer questions in plain English.',
+  closing:'Let’s add the next entry.'
+});
+})();
+</script>
+</body>
+</html>

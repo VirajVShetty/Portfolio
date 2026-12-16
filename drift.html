@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viraj Shetty · Data Scientist · Drift</title>
+<meta name="description" content="Viraj Shetty, data scientist in Dallas. Credit model monitoring, model risk and pricing models.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151515'/%3E%3Cpath d='M6 22c4 0 5-12 10-12s6 12 10 12' fill='none' stroke='%23e0703f' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#f4f3ef;--ink:#151515;--muted:#5f5d57;--ghost:rgba(21,21,21,.16);--line:rgba(21,21,21,.12);--line2:rgba(21,21,21,.28);--hover:rgba(21,21,21,.035);--accent:#b4471d;--sel:rgba(180,71,29,.22);--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="mark" href="#intro">Viraj Shetty</a>
+<nav aria-label="Primary"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></nav></div></header>
+<main id="main"></main>
+<div class="hud" aria-hidden="true"><div class="wrap"><span id="hud-sec">01 / Intro</span>
+<span class="hud-right"><span id="hud-status">Stable</span><output id="hud-psi">PSI 0.000</output></span></div></div>
+<div class="hud-bar" id="hud-bar"></div>
+<p class="concept">Concept A · Drift</p>
+<script src="shared.js"></script>
+<script>
+(() => {
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const INK = css('--ink'), ACC = css('--accent');
+// --- normal helpers ---
+const erf = x => { const s=Math.sign(x); x=Math.abs(x); const t=1/(1+.3275911*x);
+  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)); };
+const cdf = (x,m,s) => .5*(1+erf((x-m)/(s*Math.SQRT2)));
+const pdf = (x,m,s) => Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function qnorm(p){ // Acklam inverse normal CDF
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
+  const pl=.02425; let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const DEC=[-1.2816,-.8416,-.5244,-.2533,0,.2533,.5244,.8416,1.2816];
+function psi(m,s){let prev=0,sum=0;for(let i=0;i<=DEC.length;i++){const c=i<DEC.length?cdf(DEC[i],m,s):1;const a=Math.max(c-prev,1e-6);sum+=(a-.1)*Math.log(a/.1);prev=c;}return sum;}
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,k)=>a+(b-a)*k, smooth=k=>k*k*(3-2*k);
+
+// drift story along the page: grows through Experience/Projects, model rebuilt in Toolkit
+function driftAt(f){ if(f<4.2) return 1.02*Math.pow(smooth(clamp(f/4.2)),1.15); if(f<4.7) return lerp(1.02,0,smooth((f-4.2)/.5)); return 0; }
+
+const N=1100, BINS=44, X0=-4, X1=4.8;
+const P=Array.from({length:N},(_,i)=>({u:(i+.5)/N,x:null,y:null}));
+const hudPsi=document.getElementById('hud-psi'), hudSt=document.getElementById('hud-status');
+let lastLabel='';
+
+VS.setGraphic((ctx,S)=>{
+  const {W,H,t}=S, f=S.secF||0;
+  const d=driftAt(f), wob=S.reduce?0:.035*Math.sin(t/1700);
+  const mu=.66*d+wob, sd=1+.16*d;
+  const sx=x=>(x-X0)/(X1-X0)*W;
+  const heroK=smooth(clamp(f/1.1));
+  const base=lerp(Math.min(H*.37,S.heroTop-34),H-56,heroK);
+  const alpha=f<5? lerp(1,.11,smooth(clamp((f-.3)/.7))) : lerp(.11,.6,smooth(clamp((f-5)/.6)));
+  const colW=W/BINS, dot=Math.max(2.2,Math.min(colW/3.2,9)), perRow=Math.max(1,Math.floor(colW/dot));
+  // bin counts
+  const counts=new Array(BINS).fill(0), target=[];
+  for(const p of P){const x=mu+sd*qnorm(p.u);const b=Math.floor((x-X0)/(X1-X0)*BINS);
+    if(b<0||b>=BINS){target.push(null);continue;} const r=counts[b]++; target.push([b,r]);}
+  const maxRows=Math.ceil(Math.max(...counts)/perRow); const rowH=Math.min(dot,(lerp(Math.min(H*.24,S.heroTop-140),H*.36,heroK))/Math.max(1,maxRows));
+  // decile edges
+  ctx.globalAlpha=alpha;
+  ctx.strokeStyle='rgba(21,21,21,.09)'; ctx.lineWidth=1;
+  DEC.forEach(e=>{const x=Math.round(sx(e))+.5; ctx.beginPath(); ctx.moveTo(x,base-H*lerp(.27,.42,heroK)); ctx.lineTo(x,base); ctx.stroke();});
+  ctx.strokeStyle='rgba(21,21,21,.35)'; ctx.beginPath(); ctx.moveTo(0,base+.5); ctx.lineTo(W,base+.5); ctx.stroke();
+  ctx.fillStyle='rgba(21,21,21,.5)'; ctx.font='11px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+  if(W>700) for(let i=0;i<10;i++){const l=i?DEC[i-1]:-2.2, r=i<9?DEC[i]:2.2; ctx.fillText('D'+(i+1),sx((l+r)/2),base+18);}
+  // particles: expected-vs-actual share per decile decides colour
+  const decShare=[];{let prev=0;for(let i=0;i<=9;i++){const c=i<9?cdf(DEC[i],mu,sd):1;decShare.push(c-prev);prev=c;}}
+  const mx=S.mx, my=S.my;
+  for(let i=0;i<N;i++){const p=P[i],tg=target[i];
+    let tx,ty; if(!tg){tx=p.x??-20;ty=base+40;} else {const [b,r]=tg; const col=r%perRow, row=Math.floor(r/perRow);
+      tx=b*colW+(col+.5)*(colW/perRow); ty=base-(row+.5)*rowH-1;}
+    if(p.x===null||S.reduce){p.x=tx;p.y=ty;} else {
+      let k=.07+(i%7)*.006; p.x+= (tx-p.x)*k; p.y+=(ty-p.y)*k;
+      if(mx>=0){const dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy; if(dd<4900){const fz=(1-dd/4900)*6; const n=Math.sqrt(dd)||1; p.x+=dx/n*fz; p.y+=dy/n*fz;}}
+    }
+    const x=p.x; let dec=0; const sc=X0+(x/W)*(X1-X0); while(dec<9&&sc>DEC[dec])dec++;
+    ctx.fillStyle = decShare[dec]>.118 ? ACC : INK;
+    ctx.fillRect(p.x-dot*.36,p.y-dot*.36,dot*.72,dot*.72);
+  }
+  // baseline (expected) density curve, scaled to dot-histogram units
+  const scaleY=(N*(X1-X0)/BINS)/perRow*rowH;
+  ctx.beginPath(); for(let i=0;i<=240;i++){const x=X0+(X1-X0)*i/240; const y=base-pdf(x,0,1)*scaleY; i?ctx.lineTo(sx(x),y):ctx.moveTo(sx(x),y);}
+  ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.globalAlpha=1;
+  // HUD
+  const v=psi(mu,sd); hudPsi.textContent='PSI '+v.toFixed(3);
+  const label = f>4.45&&f<6 ? 'Rebuilt · new baseline' : v>=.25?'Review · rebuild model': v>=.1?'Watch':'Stable';
+  if(label!==lastLabel){hudSt.textContent=label; lastLabel=label; hudSt.style.color = v>=.25&&!(f>4.45)?ACC:'';}
+});
+
+VS.init({
+  heroKicker:'Data scientist · Dallas, TX',
+  headline:['Models drift.','I catch it early.'],
+  lede:'Three years monitoring, validating and governing credit models in consumer lending. Now building pricing models and text-to-SQL tools at Apex Informatics.',
+  manifesto:'Every credit model starts out right and slowly stops being right. My work is noticing when: tracking stability and performance, validating what others built, and deciding with the business when a model should be rebuilt or retired.',
+  closing:'Let’s talk about your models.'
+});
+})();
+</script>
+</body>
+</html>

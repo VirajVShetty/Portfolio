@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viraj Shetty · Data Scientist</title>
+<meta name="description" content="Viraj Shetty, data scientist in Dallas. Credit model monitoring, model risk and pricing models.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d2233'/%3E%3Cpath d='M6 22c4 0 5-12 10-12s6 12 10 12' fill='none' stroke='%2338a6e8' stroke-width='2.5'/%3E%3C/svg%3E">
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||'clear'</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+/* Clear: pale sky paper, navy ink, sky-blue data */
+:root,[data-theme=clear]{--bg:#eef5fa;--ink:#0d2233;--muted:#4b6476;--ghost:rgba(13,34,51,.15);--line:rgba(13,34,51,.12);--line2:rgba(13,34,51,.28);--hover:rgba(56,166,232,.07);--accent:#16679c;--sky:#38a6e8;--dot:#38a6e8;--hot:#0d2233;--sel:rgba(56,166,232,.28);--grain:.06}
+/* Night: deep navy, sky-blue data */
+[data-theme=night]{--bg:#0a1622;--ink:#e4eff7;--muted:#8ea5b7;--ghost:rgba(228,239,247,.14);--line:rgba(228,239,247,.12);--line2:rgba(228,239,247,.3);--hover:rgba(124,200,245,.06);--accent:#7cc8f5;--sky:#7cc8f5;--dot:#7cc8f5;--hot:#ffffff;--sel:rgba(124,200,245,.3);--grain:.05}
+/* Field: the page is the sky; navy ink, white drift */
+[data-theme=field]{--bg:#a9d8f5;--ink:#0b2236;--muted:#21465f;--ghost:rgba(11,34,54,.2);--line:rgba(11,34,54,.16);--line2:rgba(11,34,54,.34);--hover:rgba(255,255,255,.22);--accent:#0b2236;--sky:#ffffff;--dot:#0b2236;--hot:#ffffff;--sel:rgba(255,255,255,.5);--grain:.05}
+[data-theme=night] .grain{filter:invert(1)}
+[data-theme=night] .btn.primary:hover{background:#b6e0fa}
+[data-theme=field] .btn.primary:hover{background:#163a57}
+[data-theme=field] .mail{border-color:#fff}
+.themes{display:flex;margin-left:28px;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--bg)}
+.themes button{font:12px var(--mono);color:var(--muted);background:none;border:0;padding:8px 12px;cursor:pointer;min-height:36px;transition:color .15s ease,background-color .15s ease}
+.themes button+button{border-left:1px solid var(--line2)}
+.themes button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.themes button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+header.top .wrap>nav{margin-left:auto}
+.gauge{position:relative;display:block;width:150px;height:4px;margin:8px 0 0 auto;background:var(--line)}
+.gauge i{position:absolute;inset:0;background:var(--sky);transform-origin:0 0;transform:scaleX(0)}
+.gauge i[data-l="1"]{background:var(--accent)}
+.gauge i[data-l="2"]{background:var(--hot)}
+[data-theme=clear] .gauge i[data-l="2"]{background:#0d2233}
+.gauge b{position:absolute;top:-3px;width:1px;height:10px;background:var(--line2)}
+.hud-right{transition:color .2s ease}
+.hud-right.flash output{animation:flash .9s ease}
+@keyframes flash{0%,100%{color:var(--ink)}20%{color:var(--sky)}}
+@media (max-width:960px){header.top .wrap>nav{display:none}.themes{margin-left:auto}}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="mark" href="#intro">Viraj Shetty</a>
+<nav aria-label="Primary"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></nav><div class="themes" role="group" aria-label="Colour scheme"><button data-t="clear">Clear</button><button data-t="night">Night</button><button data-t="field">Field</button></div></div></header>
+<main id="main"></main>
+<div class="hud" aria-hidden="true"><div class="wrap"><span id="hud-sec">01 / Intro</span>
+<span class="hud-right"><span id="hud-status">Stable</span><output id="hud-psi">PSI 0.000</output><span class="gauge" title="PSI: watch at 0.10, review at 0.25"><i id="hud-gauge"></i><b style="left:25%"></b><b style="left:62.5%"></b></span></span></div></div>
+<div class="hud-bar" id="hud-bar"></div>
+
+<script src="shared.js"></script>
+<script>
+(() => {
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let INK, SKY, ACC, DOT, HOT, BG; const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
+function tokens(){INK=css('--ink'); SKY=css('--sky'); ACC=css('--accent'); DOT=css('--dot'); HOT=css('--hot'); BG=css('--bg');}
+tokens();
+document.querySelectorAll('.themes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===document.documentElement.dataset.theme);
+  b.addEventListener('click',()=>{document.documentElement.dataset.theme=b.dataset.t; history.replaceState(null,'','?theme='+b.dataset.t);
+  document.querySelectorAll('.themes button').forEach(x=>x.setAttribute('aria-pressed',x===b)); tokens();});});
+// --- normal helpers ---
+const erf = x => { const s=Math.sign(x); x=Math.abs(x); const t=1/(1+.3275911*x);
+  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)); };
+const cdf = (x,m,s) => .5*(1+erf((x-m)/(s*Math.SQRT2)));
+const pdf = (x,m,s) => Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function qnorm(p){ // Acklam inverse normal CDF
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
+  const pl=.02425; let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const DEC=[-1.2816,-.8416,-.5244,-.2533,0,.2533,.5244,.8416,1.2816];
+function psi(m,s){let prev=0,sum=0;for(let i=0;i<=DEC.length;i++){const c=i<DEC.length?cdf(DEC[i],m,s):1;const a=Math.max(c-prev,1e-6);sum+=(a-.1)*Math.log(a/.1);prev=c;}return sum;}
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,k)=>a+(b-a)*k, smooth=k=>k*k*(3-2*k);
+
+// drift story along the page: grows through Experience/Projects, model rebuilt in Toolkit
+function driftAt(f){ if(f<4.2) return 1.02*Math.pow(smooth(clamp(f/4.2)),1.15); if(f<4.7) return lerp(1.02,0,smooth((f-4.2)/.5)); return 0; }
+
+const N=1100, BINS=44, X0=-4, X1=4.8;
+const P=Array.from({length:N},(_,i)=>({u:(i+.5)/N,x:null,y:null,vx:0,vy:0,delay:0,glow:0}));
+const hudPsi=document.getElementById('hud-psi'), hudSt=document.getElementById('hud-status'), hudR=document.querySelector('.hud-right');
+const gauge=document.getElementById('hud-gauge');
+let lastLabel='', t0=null, scanFrom=0, lastDec=-1;
+const rings=[];
+const LEVEL={'Stable':0,'Watch':1,'Review · rebuild model':2,'Rebuilt · new baseline':3};
+function flash(){ if(S0.reduce) return; hudR.classList.remove('flash'); void hudR.offsetWidth; hudR.classList.add('flash'); }
+const S0=VS.state;
+
+VS.setGraphic((ctx,S)=>{
+  const {W,H,t}=S, f=S.secF||0;
+  if(t0===null){ t0=t; scanFrom=t+3200; }
+  const age=S.reduce?1e9:t-t0;
+  const d=driftAt(f), wob=S.reduce?0:.035*Math.sin(t/1700);
+  const mu=.66*d+wob, sd=1+.16*d;
+  // wide screens: once scrolling starts the chart slides into a panel right of the text column.
+  // narrow screens: no room beside the text, so it fades almost out behind the content.
+  const heroK=smooth(clamp(f/.7)), side=W>=1180;
+  const PL=side?lerp(0,S.colRight+64,heroK):0, PW=side?lerp(W,W-48-(S.colRight+64),heroK):W;
+  const sx=x=>PL+(x-X0)/(X1-X0)*PW;
+  const base=lerp(Math.min(H*.37,S.heroTop-34),side?H-120:H-56,heroK);
+  const gridH=side?lerp(H*.27,H*.5,heroK):H*lerp(.27,.42,heroK);
+  const alpha=side? lerp(1,.92,heroK) : (f<5? lerp(1,0,smooth(clamp((f-.15)/.45))) : lerp(0,.14,smooth(clamp((f-5.3)/.5))));
+  const colW=PW/BINS, dot=Math.max(2.2,Math.min(colW/3.2,9)), perRow=Math.max(1,Math.floor(colW/dot));
+  const counts=new Array(BINS).fill(0), target=[];
+  for(const p of P){const x=mu+sd*qnorm(p.u);const b=Math.floor((x-X0)/(X1-X0)*BINS);
+    if(b<0||b>=BINS){target.push(null);continue;} const r=counts[b]++; target.push([b,r]);}
+  const maxRows=Math.ceil(Math.max(...counts)/perRow);
+  const histH=lerp(Math.min(H*.24,S.heroTop-140),side?H*.4:H*.36,heroK);
+  const rowH=Math.min(dot,histH/Math.max(1,maxRows));
+  const decShare=[];{let prev=0;for(let i=0;i<=9;i++){const c=i<9?cdf(DEC[i],mu,sd):1;decShare.push(c-prev);prev=c;}}
+  const decOf=px=>{const sc=X0+((px-PL)/PW)*(X1-X0); let k=0; while(k<9&&sc>DEC[k])k++; return k;};
+  const decL=k=>sx(k?DEC[k-1]:X0), decR=k=>sx(k<9?DEC[k]:X1);
+
+  ctx.globalAlpha=alpha;
+  // 1. grid draws itself in: decile edges rise, axis grows from the centre
+  const gIn=S.reduce?1:smooth(clamp((age-150)/1100));
+  ctx.strokeStyle=rgba(INK,.1); ctx.lineWidth=1;
+  DEC.forEach((e,i)=>{const k=S.reduce?1:smooth(clamp((age-150-i*60)/900)); const x=Math.round(sx(e))+.5;
+    ctx.beginPath(); ctx.moveTo(x,base); ctx.lineTo(x,base-gridH*k); ctx.stroke();});
+  ctx.strokeStyle=rgba(INK,.35); ctx.beginPath(); ctx.moveTo(PL+PW/2*(1-gIn),base+.5); ctx.lineTo(PL+PW/2*(1+gIn),base+.5); ctx.stroke();
+  ctx.font='11px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+  if(PW>420) for(let i=0;i<10;i++){ctx.fillStyle=rgba(INK,.5*smooth(clamp((age-700-i*50)/500))); ctx.fillText('D'+(i+1),(decL(i)+decR(i))/2,base+18);}
+
+  // 2. hover: highlight a decile with actual vs expected share
+  let hov=-1;
+  if(S.mx>=PL && S.mx<=PL+PW && alpha>.5 && S.my>base-gridH && S.my<base+26){ hov=decOf(S.mx);
+    ctx.fillStyle=rgba(SKY,.12); ctx.fillRect(decL(hov),base-gridH,decR(hov)-decL(hov),gridH);
+  }
+
+  // 3. monitoring sweep: a scan line passes over the histogram every few seconds
+  let scanX=-1e4;
+  if(!S.reduce && t>scanFrom){ const ph=(t-scanFrom)%7500; if(ph<2400){ scanX=PL+smooth(ph/2400)*PW;
+      const sd2=decOf(scanX);
+      ctx.strokeStyle=rgba(SKY,.9); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(Math.round(scanX)+.5,base-histH-30); ctx.lineTo(Math.round(scanX)+.5,base); ctx.stroke();
+      const gr=ctx.createLinearGradient(scanX-90,0,scanX,0); gr.addColorStop(0,rgba(SKY,0)); gr.addColorStop(1,rgba(SKY,.16));
+      ctx.fillStyle=gr; ctx.fillRect(scanX-90,base-histH-30,90,histH+30);
+      if(PW>420){ctx.fillStyle=rgba(INK,.75); ctx.textAlign='left'; ctx.fillText('D'+(sd2+1)+' '+(decShare[sd2]*100).toFixed(1)+'%',scanX+8,base-histH-34);}
+  }}
+
+  // 4. particles: springs, so they fall in on load, overshoot on fast scroll and scatter on rebuild
+  const mx=S.mx, my=S.my;
+  for(let i=0;i<N;i++){const p=P[i],tg=target[i];
+    let tx,ty; if(!tg){tx=p.x??-20;ty=base+40;} else {const [b,r]=tg; const col=r%perRow, row=Math.floor(r/perRow);
+      tx=PL+b*colW+(col+.5)*(colW/perRow); ty=base-(row+.5)*rowH-1;}
+    if(p.x===null){ if(S.reduce){p.x=tx;p.y=ty;} else { p.x=tx+(Math.random()-.5)*60; p.y=-30-Math.random()*H*.5;
+        p.delay=200+Math.abs(tx-PL-PW/2)/PW*900+Math.random()*500; } }
+    if(S.reduce){p.x=tx;p.y=ty;}
+    else { if(age<p.delay) continue;
+      const k=.022+(i%7)*.003; p.vx+=(tx-p.x)*k; p.vy+=(ty-p.y)*k;
+      if(mx>=0){const dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy; if(dd<6400){const n=Math.sqrt(dd)||1, fz=(1-dd/6400)*2.2; p.vx+=dx/n*fz; p.vy+=dy/n*fz;}}
+      p.vx*=.8; p.vy*=.8; p.x+=p.vx; p.y+=p.vy;
+      if(Math.abs(p.x-scanX)<colW*.9) p.glow=1; p.glow*=.95;
+    }
+    const dec=decOf(p.x), hot=decShare[dec]>.118;
+    ctx.fillStyle = hot ? HOT : DOT;
+    const s=dot*(.72+.45*p.glow+(dec===hov?.18:0));
+    ctx.fillRect(p.x-s/2,p.y-s/2-p.glow*3,s,s);
+  }
+
+  // 5. baseline curve traces itself in after the dots land
+  const cIn=S.reduce?1:smooth(clamp((age-1100)/1300));
+  const scaleY=(N*(X1-X0)/BINS)/perRow*rowH;
+  if(cIn>0){ ctx.beginPath(); const n=Math.max(1,Math.round(240*cIn));
+    for(let i=0;i<=n;i++){const x=X0+(X1-X0)*i/240; const y=base-pdf(x,0,1)*scaleY; i?ctx.lineTo(sx(x),y):ctx.moveTo(sx(x),y);}
+    ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.stroke();
+    if(cIn<1){const x=X0+(X1-X0)*n/240; ctx.beginPath(); ctx.arc(sx(x),base-pdf(x,0,1)*scaleY,3.5,0,Math.PI*2); ctx.fillStyle=INK; ctx.fill();} }
+
+  // 6. threshold alerts: an expanding ring from the most-shifted decile
+  for(let i=rings.length-1;i>=0;i--){const r=rings[i], k=(t-r.t)/1300; if(k>=1){rings.splice(i,1);continue;}
+    ctx.beginPath(); ctx.arc(r.x,r.y,12+k*170,0,Math.PI*2); ctx.strokeStyle=rgba(r.c,.7*(1-k)); ctx.lineWidth=2*(1-k)+.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(r.x,r.y,6+k*90,0,Math.PI*2); ctx.strokeStyle=rgba(r.c,.4*(1-k)); ctx.lineWidth=1; ctx.stroke();}
+
+  // hover readout
+  if(hov>=0){ const txt=`D${hov+1}  actual ${(decShare[hov]*100).toFixed(1)}%  ·  expected 10.0%`;
+    ctx.font='12px "IBM Plex Mono", monospace'; const w=ctx.measureText(txt).width+16;
+    let x=Math.min(Math.max(S.mx+16,8),W-w-8), y=Math.max(78,base-gridH+6);
+    if(S.mx+16+w>W-8) x=Math.max(8,S.mx-16-w);
+    ctx.fillStyle=BG; ctx.fillRect(x,y,w,24); ctx.strokeStyle=rgba(INK,.25); ctx.strokeRect(x+.5,y+.5,w-1,23);
+    ctx.fillStyle=INK; ctx.textAlign='left'; ctx.fillText(txt,x+8,y+16); }
+  ctx.globalAlpha=1;
+
+  // HUD: number, gauge, status changes trigger alerts
+  const v=psi(mu,sd); hudPsi.textContent='PSI '+v.toFixed(3);
+  gauge.style.transform=`scaleX(${Math.min(1,v/.4)})`;
+  gauge.dataset.l = v>=.25?2:v>=.1?1:0;
+  const label = f>4.45&&f<6 ? 'Rebuilt · new baseline' : v>=.25?'Review · rebuild model': v>=.1?'Watch':'Stable';
+  if(label!==lastLabel){
+    const up=LEVEL[label]>LEVEL[lastLabel]&&lastLabel!=='';
+    if(lastLabel!=='' && !S.reduce){
+      if(label==='Rebuilt · new baseline'){ P.forEach(p=>{p.vy-=5+Math.random()*12; p.vx+=(Math.random()-.5)*10;}); rings.push({x:PL+PW/2,y:base-histH*.4,t,c:SKY}); }
+      else if(up){ let k=0; decShare.forEach((s,i)=>{if(s>decShare[k])k=i;}); rings.push({x:(decL(k)+decR(k))/2,y:base-histH*.5,t,c:label==='Watch'?SKY:HOT}); }
+      flash();
+    }
+    hudSt.textContent=label; lastLabel=label; hudSt.style.color = label.startsWith('Review')?ACC:'';
+  }
+});
+
+VS.init({
+  heroKicker:'Data scientist · Dallas, TX',
+  headline:['Models drift.','I catch it <em>early.</em>'],
+  lede:'Three years monitoring, validating and governing credit models in consumer lending. Now building pricing models and text-to-SQL tools at Apex Informatics.',
+  ticker:[['PSI pipeline runtime','−95%'],['Review turnaround','−75%'],['Credit models governed','12'],['Text-to-SQL accuracy','87%','350 queries'],['Delinquent population','−15%','6 months'],['Operational KPIs tracked','20+'],['Charge-off model AUC','0.709','KS 0.303'],['Reporting effort','−35%'],['Loans modelled','2.3M+'],['Power BI load time','−30%']],
+  manifesto:'Every credit model starts out right and slowly stops being right. My work is noticing when: tracking stability and performance, validating what others built, and deciding with the business when a model should be rebuilt or retired.',
+  closing:'Let’s talk about your models.'
+});
+})();
+</script>
+</body>
+</html>
