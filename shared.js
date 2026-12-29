@@ -66,7 +66,7 @@ const DATA = {
     ['Tableau Public', 'https://public.tableau.com/profile/virajshetty47'],
     ['HackerRank', 'https://www.hackerrank.com/viraj_shetty'],
     ['LeetCode', 'https://leetcode.com/u/virajvshetty/'],
-    ['X', 'https://x.com/vshetty47']
+    ['X', 'https://x.com/virajcodes']
   ]
 };
 
