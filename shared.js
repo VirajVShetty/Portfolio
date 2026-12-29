@@ -63,7 +63,7 @@ const DATA = {
     ['LinkedIn', 'https://www.linkedin.com/in/virajshetty47/'],
     ['GitHub', 'https://github.com/VirajVShetty'],
     ['Kaggle', 'https://www.kaggle.com/virajvshetty'],
-    ['Tableau Public', 'https://public.tableau.com/profile/viraj2833'],
+    ['Tableau Public', 'https://public.tableau.com/profile/virajshetty47'],
     ['HackerRank', 'https://www.hackerrank.com/viraj_shetty'],
     ['LeetCode', 'https://leetcode.com/u/virajvshetty/'],
     ['X', 'https://x.com/vshetty47']
